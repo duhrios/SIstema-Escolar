@@ -1,0 +1,3 @@
+- [Auth login pattern](auth-login.md) — real email+password login via POST /api/auth/login; demo credentials seeded in DB
+- [Responsável portal](responsavel-portal.md) — guardian login by RA+phone; separate localStorage session key "escola-responsavel-session"
+- [DB new tables](db-new-tables.md) — turmas, chamadas, agenda added; incidents + students got new nullable columns; always re-run push after schema changes

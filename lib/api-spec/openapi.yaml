@@ -1,0 +1,1573 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: Sistema Escolar API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: auth
+    description: Authentication
+  - name: users
+    description: User management
+  - name: students
+    description: Student management
+  - name: incidents
+    description: School incidents (Ocorrencias)
+  - name: report-cards
+    description: Student report cards (Boletins)
+  - name: messages
+    description: School bulletin board messages
+  - name: dashboard
+    description: Dashboard summaries
+  - name: turmas
+    description: Class/Turma management
+  - name: chamadas
+    description: Attendance records
+  - name: agenda
+    description: Professor agenda/calendar
+  - name: responsavel
+    description: Guardian portal endpoints
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  # USERS
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: List all users
+      parameters:
+        - name: role
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+    post:
+      operationId: createUser
+      tags: [users]
+      summary: Create a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /users/{id}:
+    get:
+      operationId: getUser
+      tags: [users]
+      summary: Get a user by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateUser
+      tags: [users]
+      summary: Update a user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    delete:
+      operationId: deleteUser
+      tags: [users]
+      summary: Delete a user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # STUDENTS
+  /students:
+    get:
+      operationId: listStudents
+      tags: [students]
+      summary: List all students
+      parameters:
+        - name: year
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of students
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Student"
+    post:
+      operationId: createStudent
+      tags: [students]
+      summary: Create a student
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudentInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+
+  /students/import:
+    post:
+      operationId: importStudents
+      tags: [students]
+      summary: Import students in bulk
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudentImport"
+      responses:
+        "200":
+          description: Import result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImportResult"
+
+  /students/{id}:
+    get:
+      operationId: getStudent
+      tags: [students]
+      summary: Get a student by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Student found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateStudent
+      tags: [students]
+      summary: Update a student
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudentUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+    delete:
+      operationId: deleteStudent
+      tags: [students]
+      summary: Delete a student
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # INCIDENTS
+  /incidents:
+    get:
+      operationId: listIncidents
+      tags: [incidents]
+      summary: List incidents
+      parameters:
+        - name: studentId
+          in: query
+          schema:
+            type: integer
+        - name: userId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of incidents
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Incident"
+    post:
+      operationId: createIncident
+      tags: [incidents]
+      summary: Create an incident
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IncidentInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+
+  /incidents/{id}:
+    get:
+      operationId: getIncident
+      tags: [incidents]
+      summary: Get incident by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Incident found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+    patch:
+      operationId: updateIncident
+      tags: [incidents]
+      summary: Update an incident
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IncidentUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+    delete:
+      operationId: deleteIncident
+      tags: [incidents]
+      summary: Delete an incident
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # REPORT CARDS
+  /report-cards:
+    get:
+      operationId: listReportCards
+      tags: [report-cards]
+      summary: List report cards
+      parameters:
+        - name: studentId
+          in: query
+          schema:
+            type: integer
+        - name: year
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of report cards
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ReportCard"
+    post:
+      operationId: createReportCard
+      tags: [report-cards]
+      summary: Create a report card
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReportCardInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReportCard"
+
+  /report-cards/import:
+    post:
+      operationId: importReportCards
+      tags: [report-cards]
+      summary: Import report cards in bulk
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReportCardImport"
+      responses:
+        "200":
+          description: Import result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImportResult"
+
+  /report-cards/{id}:
+    get:
+      operationId: getReportCard
+      tags: [report-cards]
+      summary: Get report card by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Report card found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReportCard"
+    patch:
+      operationId: updateReportCard
+      tags: [report-cards]
+      summary: Update a report card
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReportCardUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReportCard"
+    delete:
+      operationId: deleteReportCard
+      tags: [report-cards]
+      summary: Delete a report card
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /report-cards/{id}/send:
+    post:
+      operationId: sendReportCard
+      tags: [report-cards]
+      summary: Send report card notification to guardians
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SendResult"
+
+  # MESSAGES (Mural)
+  /messages:
+    get:
+      operationId: listMessages
+      tags: [messages]
+      summary: List mural messages
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Message"
+    post:
+      operationId: createMessage
+      tags: [messages]
+      summary: Create a mural message
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MessageInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+
+  /messages/{id}:
+    get:
+      operationId: getMessage
+      tags: [messages]
+      summary: Get message by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Message found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+    delete:
+      operationId: deleteMessage
+      tags: [messages]
+      summary: Delete a message
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /messages/{id}/send:
+    post:
+      operationId: sendMessage
+      tags: [messages]
+      summary: Broadcast a message via SMS/WhatsApp
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SendResult"
+
+  # AUTH
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login with email and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Invalid credentials
+
+  # RESPONSAVEL
+  /responsavel/login:
+    post:
+      operationId: responsavelLogin
+      tags: [responsavel]
+      summary: Guardian login with student RA and phone
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResponsavelLoginInput"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsavelProfile"
+        "401":
+          description: Invalid credentials
+
+  /responsavel/incidents:
+    get:
+      operationId: getResponsavelIncidents
+      tags: [responsavel]
+      summary: Get incidents for a guardian's student
+      parameters:
+        - name: studentId
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Incidents list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Incident"
+
+  /responsavel/report-cards:
+    get:
+      operationId: getResponsavelReportCards
+      tags: [responsavel]
+      summary: Get sent report cards for a guardian's student
+      parameters:
+        - name: studentId
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Report cards list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ReportCard"
+
+  /responsavel/incidents/{id}/read:
+    post:
+      operationId: markIncidentRead
+      tags: [responsavel]
+      summary: Mark incident as read by parent
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Marked as read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /responsavel/incidents/{id}/observation:
+    post:
+      operationId: addParentObservation
+      tags: [responsavel]
+      summary: Add parent observation to incident
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ParentObservationInput"
+      responses:
+        "200":
+          description: Observation added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  # TURMAS
+  /turmas:
+    get:
+      operationId: listTurmas
+      tags: [turmas]
+      summary: List all turmas
+      responses:
+        "200":
+          description: List of turmas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Turma"
+    post:
+      operationId: createTurma
+      tags: [turmas]
+      summary: Create a new turma
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TurmaInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Turma"
+
+  /turmas/{id}:
+    delete:
+      operationId: deleteTurma
+      tags: [turmas]
+      summary: Delete a turma
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # CHAMADAS
+  /chamadas:
+    get:
+      operationId: listChamadas
+      tags: [chamadas]
+      summary: List attendance records
+      parameters:
+        - name: date
+          in: query
+          schema:
+            type: string
+        - name: professorId
+          in: query
+          schema:
+            type: integer
+        - name: turma
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Attendance list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Chamada"
+    post:
+      operationId: createChamada
+      tags: [chamadas]
+      summary: Record attendance for a student
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChamadaInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Chamada"
+
+  /chamadas/batch:
+    post:
+      operationId: saveChamadaBatch
+      tags: [chamadas]
+      summary: Save attendance for multiple students at once
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChamadaBatchInput"
+      responses:
+        "200":
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  # AGENDA
+  /agenda:
+    get:
+      operationId: listAgenda
+      tags: [agenda]
+      summary: List agenda items
+      parameters:
+        - name: professorId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Agenda items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AgendaItem"
+    post:
+      operationId: createAgendaItem
+      tags: [agenda]
+      summary: Create an agenda item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AgendaItemInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgendaItem"
+
+  /agenda/{id}:
+    patch:
+      operationId: updateAgendaItem
+      tags: [agenda]
+      summary: Update an agenda item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AgendaItemInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgendaItem"
+    delete:
+      operationId: deleteAgendaItem
+      tags: [agenda]
+      summary: Delete an agenda item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # DASHBOARD
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get dashboard summary statistics
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /dashboard/recent-incidents:
+    get:
+      operationId: getRecentIncidents
+      tags: [dashboard]
+      summary: Get recent incidents for dashboard
+      responses:
+        "200":
+          description: Recent incidents
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Incident"
+
+  /dashboard/recent-messages:
+    get:
+      operationId: getRecentMessages
+      tags: [dashboard]
+      summary: Get recent mural messages
+      responses:
+        "200":
+          description: Recent messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Message"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    # USER
+    User:
+      type: object
+      required: [id, name, email, role, active, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          description: "admin | secretaria | diretor | vice_diretor | professor"
+        active:
+          type: boolean
+        phone:
+          type: ["string", "null"]
+        whatsapp:
+          type: ["string", "null"]
+        subjects:
+          type: ["string", "null"]
+          description: Comma-separated subjects (for teachers)
+        years:
+          type: ["string", "null"]
+          description: Comma-separated school years (for teachers)
+        canViewIncidents:
+          type: boolean
+        createdAt:
+          type: string
+
+    UserInput:
+      type: object
+      required: [name, email, role]
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+        phone:
+          type: string
+        whatsapp:
+          type: string
+        subjects:
+          type: string
+        years:
+          type: string
+        canViewIncidents:
+          type: boolean
+        password:
+          type: string
+
+    UserUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+        phone:
+          type: string
+        whatsapp:
+          type: string
+        subjects:
+          type: string
+        years:
+          type: string
+        canViewIncidents:
+          type: boolean
+        active:
+          type: boolean
+        password:
+          type: string
+
+    # STUDENT
+    Student:
+      type: object
+      required: [id, name, ra, year, active, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        ra:
+          type: string
+        year:
+          type: string
+        photo:
+          type: ["string", "null"]
+        guardianName:
+          type: ["string", "null"]
+        guardianPhone:
+          type: ["string", "null"]
+        guardianWhatsapp:
+          type: ["string", "null"]
+        turma:
+          type: ["string", "null"]
+        rg:
+          type: ["string", "null"]
+        cpf:
+          type: ["string", "null"]
+        birthDate:
+          type: ["string", "null"]
+        address:
+          type: ["string", "null"]
+        active:
+          type: boolean
+        createdAt:
+          type: string
+
+    StudentInput:
+      type: object
+      required: [name, ra, year]
+      properties:
+        name:
+          type: string
+        ra:
+          type: string
+        year:
+          type: string
+        turma:
+          type: string
+        photo:
+          type: string
+        guardianName:
+          type: string
+        guardianPhone:
+          type: string
+        guardianWhatsapp:
+          type: string
+        rg:
+          type: string
+        cpf:
+          type: string
+        birthDate:
+          type: string
+        address:
+          type: string
+
+    StudentUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        ra:
+          type: string
+        year:
+          type: string
+        turma:
+          type: string
+        photo:
+          type: string
+        guardianName:
+          type: string
+        guardianPhone:
+          type: string
+        guardianWhatsapp:
+          type: string
+        rg:
+          type: string
+        cpf:
+          type: string
+        birthDate:
+          type: string
+        address:
+          type: string
+        active:
+          type: boolean
+
+    StudentImport:
+      type: object
+      required: [students]
+      properties:
+        students:
+          type: array
+          items:
+            $ref: "#/components/schemas/StudentInput"
+
+    # INCIDENT
+    Incident:
+      type: object
+      required: [id, studentId, reportedBy, description, severity, createdAt]
+      properties:
+        id:
+          type: integer
+        studentId:
+          type: integer
+        studentName:
+          type: ["string", "null"]
+        reportedBy:
+          type: integer
+        reportedByName:
+          type: ["string", "null"]
+        description:
+          type: string
+        severity:
+          type: string
+          description: "baixa | media | alta"
+        status:
+          type: string
+          description: "aberta | em_andamento | resolvida"
+        notificationSent:
+          type: boolean
+        createdAt:
+          type: string
+        updatedAt:
+          type: ["string", "null"]
+
+    IncidentInput:
+      type: object
+      required: [studentId, reportedBy, description, severity]
+      properties:
+        studentId:
+          type: integer
+        reportedBy:
+          type: integer
+        description:
+          type: string
+        severity:
+          type: string
+        status:
+          type: string
+
+    IncidentUpdate:
+      type: object
+      properties:
+        description:
+          type: string
+        severity:
+          type: string
+        status:
+          type: string
+
+    # REPORT CARD
+    ReportCard:
+      type: object
+      required: [id, studentId, period, year, status, createdAt]
+      properties:
+        id:
+          type: integer
+        studentId:
+          type: integer
+        studentName:
+          type: ["string", "null"]
+        period:
+          type: string
+          description: "1_bimestre | 2_bimestre | 3_bimestre | 4_bimestre | anual"
+        year:
+          type: string
+        grades:
+          type: string
+          description: JSON string with subject grades
+        average:
+          type: ["number", "null"]
+        absences:
+          type: ["integer", "null"]
+        status:
+          type: string
+          description: "rascunho | enviado"
+        sentAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    ReportCardInput:
+      type: object
+      required: [studentId, period, year]
+      properties:
+        studentId:
+          type: integer
+        period:
+          type: string
+        year:
+          type: string
+        grades:
+          type: string
+        average:
+          type: number
+        absences:
+          type: integer
+
+    ReportCardUpdate:
+      type: object
+      properties:
+        period:
+          type: string
+        year:
+          type: string
+        grades:
+          type: string
+        average:
+          type: number
+        absences:
+          type: integer
+        status:
+          type: string
+
+    ReportCardImport:
+      type: object
+      required: [reportCards]
+      properties:
+        reportCards:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReportCardInput"
+
+    # MESSAGE
+    Message:
+      type: object
+      required: [id, title, content, type, authorId, createdAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        content:
+          type: string
+        type:
+          type: string
+          description: "mural | sms | whatsapp | geral"
+        authorId:
+          type: integer
+        authorName:
+          type: ["string", "null"]
+        sentAt:
+          type: ["string", "null"]
+        targetAudience:
+          type: ["string", "null"]
+          description: "todos | professores | responsaveis | turma"
+        targetYear:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    MessageInput:
+      type: object
+      required: [title, content, type, authorId]
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+        type:
+          type: string
+        authorId:
+          type: integer
+        targetAudience:
+          type: string
+        targetYear:
+          type: string
+
+    # AUTH
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+
+    # RESPONSAVEL
+    ResponsavelLoginInput:
+      type: object
+      required: [ra, phone]
+      properties:
+        ra:
+          type: string
+        phone:
+          type: string
+
+    ResponsavelStudentSummary:
+      type: object
+      required: [id, name, ra, year]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        ra:
+          type: string
+        year:
+          type: string
+        turma:
+          type: ["string", "null"]
+        photo:
+          type: ["string", "null"]
+
+    ResponsavelProfile:
+      type: object
+      required: [guardianName, students]
+      properties:
+        guardianName:
+          type: string
+        guardianPhone:
+          type: ["string", "null"]
+        students:
+          type: array
+          items:
+            $ref: "#/components/schemas/ResponsavelStudentSummary"
+
+    ParentObservationInput:
+      type: object
+      required: [observation]
+      properties:
+        observation:
+          type: string
+
+    ActionResult:
+      type: object
+      required: [success]
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+
+    # TURMA
+    Turma:
+      type: object
+      required: [id, name, active, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        active:
+          type: boolean
+        createdAt:
+          type: string
+
+    TurmaInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+
+    # CHAMADA
+    Chamada:
+      type: object
+      required: [id, studentId, professorId, date, status, createdAt]
+      properties:
+        id:
+          type: integer
+        studentId:
+          type: integer
+        studentName:
+          type: ["string", "null"]
+        studentRa:
+          type: ["string", "null"]
+        studentTurma:
+          type: ["string", "null"]
+        professorId:
+          type: integer
+        professorName:
+          type: ["string", "null"]
+        date:
+          type: string
+        status:
+          type: string
+          description: "presente | ausente | justificado"
+        note:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    ChamadaInput:
+      type: object
+      required: [studentId, professorId, date]
+      properties:
+        studentId:
+          type: integer
+        professorId:
+          type: integer
+        date:
+          type: string
+        status:
+          type: string
+        note:
+          type: string
+
+    ChamadaBatchInput:
+      type: object
+      required: [entries, professorId, date]
+      properties:
+        entries:
+          type: array
+          items:
+            type: object
+            required: [studentId]
+            properties:
+              studentId:
+                type: integer
+              status:
+                type: string
+              note:
+                type: string
+        professorId:
+          type: integer
+        date:
+          type: string
+
+    # AGENDA
+    AgendaItem:
+      type: object
+      required: [id, professorId, title, date, type, createdAt]
+      properties:
+        id:
+          type: integer
+        professorId:
+          type: integer
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        date:
+          type: string
+        time:
+          type: ["string", "null"]
+        turma:
+          type: ["string", "null"]
+        type:
+          type: string
+          description: "atividade | prova | reuniao | outro"
+        createdAt:
+          type: string
+
+    AgendaItemInput:
+      type: object
+      required: [professorId, title, date]
+      properties:
+        professorId:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        date:
+          type: string
+        time:
+          type: string
+        turma:
+          type: string
+        type:
+          type: string
+
+    # SHARED
+    ImportResult:
+      type: object
+      required: [success, imported, errors]
+      properties:
+        success:
+          type: boolean
+        imported:
+          type: integer
+        errors:
+          type: array
+          items:
+            type: string
+
+    SendResult:
+      type: object
+      required: [success, sent]
+      properties:
+        success:
+          type: boolean
+        sent:
+          type: integer
+        message:
+          type: string
+
+    DashboardStats:
+      type: object
+      required: [totalStudents, totalUsers, totalIncidents, totalReportCards, pendingReportCards, openIncidents]
+      properties:
+        totalStudents:
+          type: integer
+        totalUsers:
+          type: integer
+        totalIncidents:
+          type: integer
+        totalReportCards:
+          type: integer
+        pendingReportCards:
+          type: integer
+        openIncidents:
+          type: integer
+        studentsByYear:
+          type: array
+          items:
+            type: object
+            required: [year, count]
+            properties:
+              year:
+                type: string
+              count:
+                type: integer
+        recentActivity:
+          type: array
+          items:
+            type: object
+            required: [type, description, createdAt]
+            properties:
+              type:
+                type: string
+              description:
+                type: string
+              createdAt:
+                type: string
